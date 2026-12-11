@@ -19,6 +19,7 @@ type Config struct {
 type Rule struct {
 	Command    string   `yaml:"command"`
 	ArgsPrefix []string `yaml:"argsPrefix,omitempty"`
+	UnlessArgs []string `yaml:"unlessArgs,omitempty"` // skip the rule if any arg is one of these (or "<flag>=...")
 	Agent      string   `yaml:"agent,omitempty"`
 	Action     string   `yaml:"action,omitempty"` // deny (default) | warn
 	Reason     string   `yaml:"reason,omitempty"`
@@ -32,6 +33,13 @@ func (r Rule) matches(name string, args []string, agent string) bool {
 	for i, a := range r.ArgsPrefix {
 		if args[i] != a {
 			return false
+		}
+	}
+	for _, arg := range args[len(r.ArgsPrefix):] {
+		for _, u := range r.UnlessArgs {
+			if arg == u || strings.HasPrefix(arg, u+"=") {
+				return false
+			}
 		}
 	}
 	return true

@@ -96,7 +96,7 @@ func withoutKey(env []string, key string) []string {
 }
 
 const usage = `usage:
-  cmdok deny [--reason R] [--suggest S] [--agent A] <command> [args-prefix...]
+  cmdok deny [--reason R] [--suggest S] [--agent A] [--unless ARG]... <command> [args-prefix...]
   cmdok warn [--reason R] [--agent A] <command> [args-prefix...]
   cmdok list
   cmdok env [--agent A] [--session S] [--json]   sync shims, print PATH for an agent shell
@@ -137,13 +137,18 @@ func addRule(action string, args []string) error {
 	reason := fs.String("reason", "", "message shown to the agent")
 	suggest := fs.String("suggest", "", "recommended alternative")
 	agent := fs.String("agent", "", "apply only to this agent (claude-code, pi)")
+	var unless []string
+	fs.Func("unless", "skip the rule when this arg is present (repeatable), e.g. --unless --filter", func(s string) error {
+		unless = append(unless, s)
+		return nil
+	})
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() == 0 {
 		return fmt.Errorf("command required\n%s", usage)
 	}
-	r := Rule{Command: fs.Arg(0), ArgsPrefix: fs.Args()[1:], Agent: *agent, Reason: *reason, Suggest: *suggest}
+	r := Rule{Command: fs.Arg(0), ArgsPrefix: fs.Args()[1:], UnlessArgs: unless, Agent: *agent, Reason: *reason, Suggest: *suggest}
 	if action == "warn" {
 		r.Action = "warn"
 	}

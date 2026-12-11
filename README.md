@@ -44,7 +44,7 @@ or download an archive from [Releases](https://github.com/mkusaka/cmdok/releases
 ## Usage
 
 ```sh
-cmdok deny --reason "Run tests manually." --suggest "dotnet test --filter <name>" dotnet test
+cmdok deny --unless --filter --reason "Run targeted tests only." --suggest "dotnet test --filter <name>" dotnet test
 cmdok deny --reason "Pushing requires human approval." git push
 cmdok warn --reason "Use pnpm in this repo." npm install
 cmdok deny --agent pi git push   # only for pi (CMDOK_AGENT=pi)
@@ -52,13 +52,14 @@ cmdok list
 ```
 
 Arguments after the command name are matched as an argv prefix: `cmdok deny dotnet test` blocks `dotnet test --no-build` but not `dotnet build`.
+`--unless ARG` (repeatable) skips the rule when `ARG` or `ARG=...` appears after the prefix, so the first example blocks `dotnet test` but allows `dotnet test --filter Foo`.
 Rules take effect on the agent's next Bash command; no restart needed.
 
 What the agent sees:
 
 ```
 [cmdok] Blocked: dotnet test --no-build
-Reason: Run tests manually.
+Reason: Run targeted tests only.
 Suggestion: dotnet test --filter <name>
 This command is blocked by the user's cmdok policy. Do not retry it through another path, wrapper, or executable.
 ```
@@ -71,7 +72,8 @@ This command is blocked by the user's cmdok policy. Do not retry it through anot
 rules:
   - command: dotnet
     argsPrefix: [test]
-    reason: Run tests manually.
+    unlessArgs: [--filter]   # allow "dotnet test --filter X" / "--filter=X"
+    reason: Run targeted tests only.
     suggest: dotnet test --filter <name>
   - command: npm
     argsPrefix: [install]

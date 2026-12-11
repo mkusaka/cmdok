@@ -1,6 +1,6 @@
 {
   "name": "cmdok",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Block or warn on specific commands (e.g. dotnet test) run by Claude Code's Bash tool, via PATH shims.",
   "author": {
     "name": "mkusaka"
