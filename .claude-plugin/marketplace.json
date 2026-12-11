@@ -1,0 +1,13 @@
+{
+  "name": "cmdok",
+  "owner": {
+    "name": "mkusaka"
+  },
+  "plugins": [
+    {
+      "name": "cmdok",
+      "source": "./",
+      "description": "Guard arbitrary commands run by Claude Code's Bash tool."
+    }
+  ]
+}
