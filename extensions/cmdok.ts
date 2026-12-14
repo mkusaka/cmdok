@@ -20,6 +20,6 @@ export default function (pi: ExtensionAPI) {
 
 	pi.registerTool({
 		...bashTool,
-		execute: async (id, params, signal, onUpdate, _ctx) => bashTool.execute(id, params, signal, onUpdate),
+		execute: async (id, params, signal, onUpdate, ctx) => bashTool.execute(id, params, signal, onUpdate, ctx),
 	});
 }
