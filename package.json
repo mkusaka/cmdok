@@ -1,6 +1,6 @@
 {
   "name": "cmdok",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "description": "Guard arbitrary commands run by pi's bash tool via PATH shims.",
   "license": "MIT",
